@@ -1,2 +1,5 @@
-# codeaibc-soha29-cybersecurity
-Cybersecurity by Soha Zehra
+# Cybersecurity
+
+Built by **Soha Zehra** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/soha29/cybersecurity/

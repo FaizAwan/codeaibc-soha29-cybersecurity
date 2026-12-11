@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberStart Academy · Learn Cybersecurity From Zero</title>
+  <meta name="description" content="A beginner-friendly, hands-on cybersecurity learning site. Practise safely in your browser." />
+  <style>
+    :root {
+      --bg: #080c14;
+      --card: #111827;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    button, input { font: inherit; }
+    a { color: var(--cyan); }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(8, 12, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1100px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fff; font-size: 17px; cursor: pointer; background: none; border: 0; padding: 0; }
+    .brand span { color: var(--cyan); }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; font-size: 14px; font-weight: 600; color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .xp-badge { color: var(--emerald); }
+    .name-form { display: flex; gap: 6px; }
+    .input {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; color: var(--text); outline: none; min-width: 0;
+    }
+    .input:focus { border-color: var(--cyan); }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
+    .btn-primary { background: var(--cyan); color: #04121c; border-color: transparent; }
+    .btn-success { background: var(--emerald); color: #04160f; border-color: transparent; }
+    .btn-warn { background: var(--amber); color: #1f1300; border-color: transparent; }
+    .btn-danger { background: transparent; color: var(--rose); border-color: rgba(251,113,133,0.4); }
+    .btn-small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ---------- Layout ---------- */
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .h1 { font-size: clamp(28px, 4.5vw, 44px); font-weight: 900; line-height: 1.12; margin: 8px 0 12px; color: #fff; }
+    .h2 { font-size: 20px; font-weight: 800; margin: 0 0 10px; color: #fff; }
+    .muted { color: var(--muted); }
+    .grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 800px) {
+      .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Hero & step cards */
+    .hero { margin-bottom: 26px; }
+    .step-num {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 900; color: #04121c; background: var(--cyan); margin-bottom: 10px;
+    }
+    .step-card h3 { margin: 0 0 6px; color: #fff; font-size: 16px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Course cards */
+    .section-title { margin: 40px 0 6px; font-size: 22px; font-weight: 800; color: #fff; }
+    .course-card { display: flex; flex-direction: column; gap: 10px; }
+    .course-icon {
+      width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+    }
+    .course-title { font-size: 18px; font-weight: 800; color: #fff; margin: 0; }
+    .course-desc { color: var(--muted); font-size: 14px; margin: 0; flex: 1; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      color: var(--amber); background: rgba(245,158,11,0.08); align-self: flex-start;
+    }
+    .pill.done { color: var(--emerald); background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.4); }
+
+    /* Course workspace */
+    .back-btn { margin-bottom: 18px; }
+    .lesson-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 18px; }
+    @media (max-width: 800px) { .lesson-grid { grid-template-columns: 1fr; } }
+    .analogy {
+      border: 1px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.06);
+      border-radius: 14px; padding: 16px; color: var(--text);
+    }
+    .analogy strong { color: var(--amber); }
+    .steps { list-style: none; padding: 0; margin: 10px 0 0; counter-reset: s; }
+    .steps li {
+      counter-increment: s; position: relative; padding: 8px 0 8px 40px; color: var(--text);
+    }
+    .steps li::before {
+      content: counter(s) " →"; position: absolute; left: 0; top: 8px;
+      font-family: ui-monospace, monospace; font-weight: 800; color: var(--cyan); font-size: 13px;
+    }
+    .lab { margin-top: 24px; }
+    .lab-box {
+      background: #0a0f1b; border: 1px dashed rgba(56,189,248,0.35); border-radius: 14px; padding: 18px;
+    }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sql-query {
+      background: #050812; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      white-space: pre-wrap; word-break: break-word; color: var(--text); font-size: 14px; min-height: 92px; margin: 0;
+    }
+    .sql-inj { color: var(--rose); font-weight: 800; background: rgba(251,113,133,0.12); padding: 0 3px; border-radius: 4px; }
+    .sql-kw { color: var(--cyan); }
+    .result { margin-top: 10px; font-size: 14px; min-height: 22px; }
+    .result.ok { color: var(--emerald); }
+    .result.bad { color: var(--rose); }
+    .result.info { color: var(--amber); }
+
+    .email {
+      background: #0b1224; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .email .from { color: var(--muted); font-size: 13px; }
+    .email .subj { color: #fff; font-weight: 800; margin: 4px 0 10px; }
+    .email p { margin: 8px 0; color: var(--text); font-size: 14px; }
+    .flag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .flag-btn {
+      background: rgba(251,113,133,0.08); color: var(--rose); border: 1px solid rgba(251,113,133,0.4);
+      border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .flag-btn.found { background: rgba(16,185,129,0.12); color: var(--emerald); border-color: rgba(16,185,129,0.5); }
+    .flag-note {
+      margin-top: 12px; padding: 12px; border-radius: 10px; background: rgba(56,189,248,0.07);
+      border: 1px solid rgba(56,189,248,0.3); color: var(--text); font-size: 14px; min-height: 44px;
+    }
+
+    .flow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .flow-node {
+      flex: 1; min-width: 110px; text-align: center; padding: 14px 8px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0b1224; font-weight: 800; color: #fff; font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    .flow-node.pulse { box-shadow: 0 0 0 2px var(--cyan); }
+    .flow-node.blocked { border-color: var(--rose); color: var(--rose); box-shadow: 0 0 0 2px rgba(251,113,133,0.4); }
+    .flow-arrow { color: var(--muted); font-weight: 900; }
+
+    .meter-track { height: 12px; width: 100%; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .meter-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease, background 0.25s ease; }
+    .pw-input { width: 100%; }
+    .hash-out { word-break: break-all; color: var(--emerald); font-size: 13px; background: #050812; border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-height: 42px; }
+    .stat { font-size: 14px; color: var(--text); margin: 6px 0; }
+    .stat b { color: #fff; }
+
+    .complete-bar {
+      margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card);
+    }
+    .complete-msg { color: var(--muted); font-size: 14px; }
+    .complete-msg.ok { color: var(--emerald); font-weight: 700; }
+
+    /* Toast (non-modal) */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+      background: #0b1224; border: 1px solid rgba(16,185,129,0.5); color: var(--emerald);
+      padding: 12px 18px; border-radius: 12px; font-weight: 700; opacity: 0; transition: all 0.3s ease; pointer-events: none; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .spacer { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="goHome()" aria-label="Go to home">
+        <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 3 L42 9 V22 C42 33 34 41 24 45 C14 41 6 33 6 22 V9 Z" fill="#38bdf8"/>
+          <rect x="17" y="22" width="14" height="11" rx="2.5" fill="#080c14"/>
+          <path d="M19.5 22 V18.5 a4.5 4.5 0 0 1 9 0 V22" fill="none" stroke="#080c14" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <div>CyberStart <span>Academy</span></div>
+      </button>
+      <div class="top-right">
+        <span class="badge" id="nameBadge">👤 <span id="nameText">Guest Explorer</span></span>
+        <span class="badge xp-badge">⚡ <span id="xpText">0</span> XP</span>
+        <form class="name-form" onsubmit="return saveNameFromForm(event)">
+          <input id="nameInput" class="input" type="text" maxlength="30" placeholder="Type nickname..." aria-label="Nickname" />
+          <button class="btn btn-small" type="submit">Save Name</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== VIEW 1: HOME HUB ===================== -->
+    <section id="view-home" class="view active">
+
+      <div class="hero">
+        <span class="eyebrow">Beginner friendly · No experience needed</span>
+        <h1 class="h1">Learn Cybersecurity From Zero — Safe, Visual &amp; Hands-On.</h1>
+        <p class="muted" style="max-width:680px;margin:0;font-size:16px;">
+          Every lab runs inside your browser with fake data only. Break things, see why they break, then learn how defenders stop them.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card step-card">
+          <div class="step-num">1</div>
+          <h3>Set Your Name (Optional)</h3>
+          <p>Type a nickname in the top bar, or jump straight in as Guest. No password needed.</p>
+        </div>
+        <div class="card step-card">
+          <div class="step-num">2</div>
+          <h3>Pick Any Course Below</h3>
+          <p>Each course opens on its own full screen with plain-English explanations.</p>
+        </div>
+        <div class="card step-card">
+          <div class="step-num">3</div>
+          <h3>Test &amp; Practise Safely</h3>
+          <p>Click the buttons in each lab to see how attacks work and how defenders stop them.</p>
+        </div>
+      </div>
+
+      <h2 class="section-title">Beginner Roadmap</h2>
+      <p class="muted" style="margin:0 0 16px;">Four courses, from web basics to encryption. Complete them in order.</p>
+
+      <div class="grid-2" id="courseGrid"></div>
+    </section>
+
+    <!-- ===================== VIEW 2: COURSE WORKSPACE ===================== -->
+    <section id="view-course" class="view">
+      <button class="btn back-btn" onclick="goHome()">← Back to All Courses</button>
+
+      <div class="card" id="courseContent"></div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ================= COURSE DATA =================
+    var COURSES = [
+      {
+        id: "sqli",
+        step: "Step 1 • Ethical Hacking Basics",
+        title: "Web Login & SQL Flaws",
+        icon: "🔓",
+        desc: "See how a login form can be tricked by carefully crafted text, then learn how to block it.",
+        what: "A login form sends what you type to a database that checks your username and password. If the site pastes your text straight into the database question, clever text can change what the question means.",
+        analogy: "Think of a clerk who obeys any note handed over the counter. A careful clerk only reads the name on the note and never follows instructions hidden inside it.",
+        steps: [
+          "You type a username and password into the login form.",
+          "The site builds a database question using your text.",
+          "The database answers the question, and the site decides whether to let you in."
+        ]
+      },
+      {
+        id: "phishing",
+        step: "Step 2 • Social Engineering",
+        title: "Phishing & Scam Detective",
+        icon: "🎣",
+        desc: "Read a suspicious email and find the red flags that give the scam away.",
+        what: "Phishing is a fake message that pretends to come from a trusted organisation. Scammers use urgency, lookalike addresses and tricky links to make you act before you think.",
+        analogy: "It is like a stranger wearing a fake uniform with a clipboard. Everything looks official until you check the badge number closely.",
+        steps: [
+          "A message creates pressure with urgency or a big promise.",
+          "The sender address or link pretends to be a trusted company.",
+          "If you click and log in, your details go straight to the scammer."
+        ]
+      },
+      {
+        id: "firewall",
+        step: "Step 3 • Networking & Defense",
+        title: "Firewalls & Web Traffic",
+        icon: "🧱",
+        desc: "Send requests through a firewall and watch which ones get through and which get blocked.",
+        what: "Every time you visit a website, your browser sends a request to a server. A firewall sits in front of the server and checks each request against rules before letting it through.",
+        analogy: "A firewall is like a building receptionist. Visitors to the lobby are welcome, but they need a badge to reach the restricted floors, and suspicious packages are checked before delivery.",
+        steps: [
+          "Your browser sends a request, such as visiting a page.",
+          "The firewall checks the request against its safety rules.",
+          "Allowed requests reach the server, and blocked ones are stopped."
+        ]
+      },
+      {
+        id: "passwords",
+        step: "Step 4 • Cryptography Basics",
+        title: "Passwords & Encryption",
+        icon: "🔑",
+        desc: "Test password strength and see how a password becomes a scrambled hash.",
+        what: "Good websites never store your real password. They store a hash: a scrambled fingerprint that is easy to make from the password but almost impossible to reverse.",
+        analogy: "A one-way blender. Put a strawberry in and you always get the same smoothie, but nobody can unblend it back into a strawberry.",
+        steps: [
+          "You create a password when signing up.",
+          "The site turns it into a hash using a mathematical recipe.",
+          "Only the hash is stored, and it is compared again at each login."
+        ]
+      }
+    ];
+
+    var XP_PER_COURSE = 100;
+    var SAVE_KEY = "cyberstart-academy-v1";
+
+    // ================= STATE (localStorage with safe fallback) =================
+    var memoryState = null;
+    var state = loadState();
+
+    function defaultState() {
+      return { name: "", xp: 0, completed: {}, clues: {}, sqliProtected: false };
+    }
+
+    function loadState() {
+      var fallback = defaultState();
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {
+        // Storage blocked or corrupt: use memory fallback below.
+      }
+      if (memoryState) return memoryState;
+      return fallback;
+    }
+
+    function saveState() {
+      memoryState = state;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Storage unavailable: keep working with the in-memory copy.
+      }
+    }
+
+    // ================= HELPERS =================
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function getCourse(id) {
+      for (var i = 0; i < COURSES.length; i++) {
+        if (COURSES[i].id === id) return COURSES[i];
+      }
+      return null;
+    }
+
+    var toastTimer = null;
+    function showToast(message) {
+      var el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+    }
+
+    function setActiveView(name) {
+      document.getElementById("view-home").classList.toggle("active", name === "home");
+      document.getElementById("view-course").classList.toggle("active", name === "course");
+      window.scrollTo(0, 0);
+    }
+
+    function renderHeader() {
+      document.getElementById("xpText").textContent = String(state.xp);
+      document.getElementById("nameText").textContent = state.name ? state.name : "Guest Explorer";
+    }
+
+    // ================= HOME =================
+    function renderHome() {
+      var grid = document.getElementById("courseGrid");
+      var html = "";
+      for (var i = 0; i < COURSES.length; i++) {
+        var c = COURSES[i];
+        var done = !!state.completed[c.id];
+        html +=
+          '<div class="card course-card">' +
+            '<div class="course-icon">' + c.icon + '</div>' +
+            '<span class="pill' + (done ? ' done' : '') + '">' + (done ? '✔ Completed' : escapeHtml(c.step)) + '</span>' +
+            '<h3 class="course-title">' + escapeHtml(c.title) + '</h3>' +
+            '<p class="course-desc">' + escapeHtml(c.desc) + '</p>' +
+            '<button class="btn btn-primary" onclick="openCourse(\'' + c.id + '\')">Start Course →</button>' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function goHome() {
+      renderHome();
+      setActiveView("home");
+    }
+
+    function openCourse(id) {
+      var course = getCourse(id);
+      if (!course) return;
+      var content = document.getElementById("courseContent");
+      var done = !!state.completed[id];
+
+      var labHtml = "";
+      if (id === "sqli") labHtml = buildSqliLab();
+      else if (id === "phishing") labHtml = buildPhishingLab();
+      else if (id === "firewall") labHtml = buildFirewallLab();
+      else if (id === "passwords") labHtml = buildPasswordLab();
+
+      var stepsHtml = "";
+      for (var i = 0; i < course.steps.length; i++) {
+        stepsHtml += "<li>" + escapeHtml(course.steps[i]) + "</li>";
+      }
+
+      content.innerHTML =
+        '<span class="pill' + (done ? ' done' : '') + '">' + escapeHtml(course.step) + '</span>' +
+        '<h2 class="h1" style="font-size:clamp(26px,4vw,36px);">' + course.icon + " " + escapeHtml(course.title) + '</h2>' +
+        '<p style="font-size:16px;color:var(--text);margin:0;">' + escapeHtml(course.what) + '</p>' +
+
+        '<div class="lesson-grid">' +
+          '<div class="analogy"><strong>💡 Real-world analogy</strong><p style="margin:8px 0 0;">' + escapeHtml(course.analogy) + '</p></div>' +
+          '<div class="card" style="padding:16px;background:#0d1424;">' +
+            '<strong style="color:var(--cyan);">How it works</strong>' +
+            '<ol class="steps">' + stepsHtml + '</ol>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="lab">' +
+          '<h3 class="h2">🧪 Interactive lab</h3>' +
+          '<div class="lab-box">' + labHtml + '</div>' +
+        '</div>' +
+
+        '<div class="complete-bar">' +
+          '<div class="complete-msg' + (done ? ' ok' : '') + '" id="completeMsg">' +
+            (done ? '✔ You already completed this course. XP is saved.' : 'Finish the lab, then mark the course complete to earn ' + XP_PER_COURSE + ' XP.') +
+          '</div>' +
+          '<button class="btn btn-success" id="completeBtn" onclick="completeCourse(\'' + id + '\')" ' + (done ? 'disabled' : '') + '>' +
+            (done ? '✔ Completed' : 'Complete Course (+' + XP_PER_COURSE + ' XP)') +
+          '</button>' +
+        '</div>';
+
+      setActiveView("course");
+      initLab(id);
+    }
+
+    function completeCourse(id) {
+      if (state.completed[id]) return;
+      state.completed[id] = true;
+      state.xp += XP_PER_COURSE;
+      saveState();
+      renderHeader();
+
+      var btn = document.getElementById("completeBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "✔ Completed";
+      }
+      var msg = document.getElementById("completeMsg");
+      if (msg) {
+        msg.className = "complete-msg ok";
+        msg.textContent = "🎉 Course complete! +" + XP_PER_COURSE + " XP added to your score.";
+      }
+      showToast("Course complete! +" + XP_PER_COURSE + " XP");
+    }
+
+    function initLab(id) {
+      if (id === "sqli") { renderSqli(); }
+      if (id === "phishing") { renderClueCount(); }
+      if (id === "firewall") { resetFirewall(); }
+      if (id === "passwords") { updatePassword(); }
+    }
+
+    // ================= LAB 1: SQL INJECTION =================
+    function buildSqliLab() {
+      return '' +
+        '<p class="muted" style="margin:0 0 12px;">Pick a preset, or type your own username. Watch how the database question changes.</p>' +
+        '<div class="preset-row">' +
+          '<button class="btn btn-small" onclick="sqliPreset(\'normal\')">Normal Login</button>' +
+          '<button class="btn btn-small btn-danger" onclick="sqliPreset(\'attack1\')">\' OR \'1\'=\'1</button>' +
+          '<button class="btn btn-small btn-danger" onclick="sqliPreset(\'attack2\')">admin\'--</button>' +
+        '</div>' +
+        '<div class="grid-2" style="gap:12px;">' +
+          '<div>' +
+            '<label class="muted" style="font-size:13px;">Username</label>' +
+            '<input id="sqliUser" class="input" style="width:100%;margin-top:4px;" type="text" value="alice" oninput="renderSqli()" />' +
+            '<label class="muted" style="font-size:13px;display:block;margin-top:10px;">Password</label>' +
+            '<input id="sqliPass" class="input" style="width:100%;margin-top:4px;" type="text" value="wonderland" oninput="renderSqli()" />' +
+            '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button class="btn btn-warn" onclick="runSqliLogin()">Log in</button>' +
+              '<button class="btn" id="shieldBtn" onclick="toggleShield()">Protection Shield: OFF</button>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="muted" style="font-size:13px;margin-bottom:4px;">Live database query</div>' +
+            '<pre class="sql-query" id="sqlQuery"></pre>' +
+          '</div>' +
+        '</div>' +
+        '<div class="result" id="sqliResult"></div>';
+    }
+
+    var SQLI_PRESETS = {
+      normal: { user: "alice", pass: "wonderland" },
+      attack1: { user: "' OR '1'='1", pass: "x" },
+      attack2: { user: "admin'--", pass: "anything" }
+    };
+
+    function sqliPreset(key) {
+      var p = SQLI_PRESETS[key];
+      document.getElementById("sqliUser").value = p.user;
+      document.getElementById("sqliPass").value = p.pass;
+      renderSqli();
+      runSqliLogin();
+    }
+
+    function toggleShield() {
+      state.sqliProtected = !state.sqliProtected;
+      saveState();
+      renderSqli();
+      showToast(state.sqliProtected ? "Protection shield ON" : "Protection shield OFF");
+    }
+
+    function renderSqli() {
+      var userEl = document.getElementById("sqliUser");
+      var passEl = document.getElementById("sqliPass");
+      var queryEl = document.getElementById("sqlQuery");
+      var shieldBtn = document.getElementById("shieldBtn");
+      if (!userEl || !queryEl) return;
+
+      var user = userEl.value;
+      var pass = passEl.value;
+      var protectedOn = !!state.sqliProtected;
+
+      if (shieldBtn) {
+        shieldBtn.textContent = "Protection Shield: " + (protectedOn ? "ON" : "OFF");
+        shieldBtn.className = "btn " + (protectedOn ? "btn-success" : "");
+      }
+
+      if (protectedOn) {
+        queryEl.innerHTML =
+          '<span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> users\n' +
+          '<span class="sql-kw">WHERE</span> username = ? <span class="sql-kw">AND</span> password = ?';
+      } else {
+        var attack = /'|--|\bOR\b/i.test(user) || /'|--|\bOR\b/i.test(pass);
+        var userHtml = attack ? '<span class="sql-inj">' + escapeHtml(user) + '</span>' : escapeHtml(user);
+        var passHtml = escapeHtml(pass);
+        queryEl.innerHTML =
+          '<span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> users\n' +
+          '<span class="sql-kw">WHERE</span> username = \'' + userHtml + '\' <span class="sql-kw">AND</span> password = \'' + passHtml + '\'';
+      }
+    }
+
+    function runSqliLogin() {
+      renderSqli();
+      var user = document.getElementById("sqliUser").value;
+      var pass = document.getElementById("sqliPass").value;
+      var resultEl = document.getElementById("sqliResult");
+      var protectedOn = !!state.sqliProtected;
+
+      if (protectedOn) {
+        var isAttack = /'|--|\bOR\b/i.test(user);
+        if (user === "alice" && pass === "wonderland") {
+          resultEl.className = "result ok";
+          resultEl.textContent = "✔ Welcome, alice! Normal login worked.";
+        } else if (isAttack) {
+          resultEl.className = "result ok";
+          resultEl.textContent = "🛡 Attack blocked. Your input was treated as plain text, so it did nothing.";
+        } else {
+          resultEl.className = "result bad";
+          resultEl.textContent = "✖ Invalid username or password.";
+        }
+        return;
+      }
+
+      var attacked = /'|--|\bOR\b/i.test(user) || /'|--|\bOR\b/i.test(pass);
+      if (attacked) {
+        resultEl.className = "result bad";
+        resultEl.textContent = "⚠ Access granted! The quote closed the text early, so the check became always true. Turn the shield ON and try again.";
+      } else if (user === "alice" && pass === "wonderland") {
+        resultEl.className = "result ok";
+        resultEl.textContent = "✔ Welcome, alice! Normal login worked.";
+      } else {
+        resultEl.className = "result bad";
+        resultEl.textContent = "✖ Invalid username or password.";
+      }
+    }
+
+    // ================= LAB 2: PHISHING =================
+    var PHISH_EMAIL = {
+      from: "Support Team <security@paypa1-support.co>",
+      subject: "URGENT: Your account will be suspended in 2 hours!",
+      lines: [
+        "Dear customer,",
+        "We detected unusual activity. Your account will be locked in 2 hours unless you verify now.",
+        "Verify immediately: http://verify-paypa1-login.ru/secure"
+      ]
+    };
+
+    var PHISH_FLAGS = [
+      { id: "sender", label: "Inspect Sender Address", note: "🔍 The domain is paypa1-support.co. Notice the number 1 instead of the letter l. Real companies use their own exact domain." },
+      { id: "urgent", label: "Inspect Urgent Banner", note: "🔍 Panic messages like 'suspended in 2 hours' push you to act before thinking. Real security teams rarely use deadlines like this." },
+      { id: "link", label: "Inspect Link URL", note: "🔍 The link uses plain http:// and an unrelated .ru domain. It is not the official site, so never log in through it." }
+    ];
+
+    var phishFound = {};
+
+    function buildPhishingLab() {
+      return '' +
+        '<p class="muted" style="margin:0 0 12px;">You received this email. Click each red-flag button to investigate.</p>' +
+        '<div class="email">' +
+          '<div class="from">From: ' + escapeHtml(PHISH_EMAIL.from) + '</div>' +
+          '<div class="subj">' + escapeHtml(PHISH_EMAIL.subject) + '</div>' +
+          PHISH_EMAIL.lines.map(function (l) { return '<p>' + escapeHtml(l) + '</p>'; }).join("") +
+          '<div class="flag-row">' +
+            PHISH_FLAGS.map(function (f) {
+              return '<button class="flag-btn" id="flag-' + f.id + '" onclick="inspectFlag(\'' + f.id + '\')">🚩 ' + escapeHtml(f.label) + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="flag-note" id="flagNote">Click a red-flag button to learn why this email is suspicious.</div>' +
+        '</div>' +
+        '<p class="stat" style="margin-top:12px;">Clues Found: <b id="clueCount">0/3</b></p>';
+    }
+
+    function inspectFlag(id) {
+      var flag = null;
+      for (var i = 0; i < PHISH_FLAGS.length; i++) {
+        if (PHISH_FLAGS[i].id === id) flag = PHISH_FLAGS[i];
+      }
+      if (!flag) return;
+      document.getElementById("flagNote").textContent = flag.note;
+
+      if (!state.clues[id]) {
+        state.clues[id] = true;
+        saveState();
+        document.getElementById("flag-" + id).classList.add("found");
+        renderClueCount();
+        showToast("Clue found! " + countClues() + "/3");
+      }
+    }
+
+    function countClues() {
+      var n = 0;
+      for (var i = 0; i < PHISH_FLAGS.length; i++) {
+        if (state.clues[PHISH_FLAGS[i].id]) n++;
+      }
+      return n;
+    }
+
+    function renderClueCount() {
+      var el = document.getElementById("clueCount");
+      if (el) el.textContent = countClues() + "/3";
+      for (var i = 0; i < PHISH_FLAGS.length; i++) {
+        var btn = document.getElementById("flag-" + PHISH_FLAGS[i].id);
+        if (btn && state.clues[PHISH_FLAGS[i].id]) btn.classList.add("found");
+      }
+    }
+
+    // ================= LAB 3: FIREWALL =================
+    var FIREWALL_REQUESTS = {
+      home: { path: "/", blocked: false, code: "200 OK", text: "✔ Safe request. The home page was returned." },
+      admin: { path: "/admin", blocked: true, code: "403 Blocked", text: "🛑 Blocked. The firewall stopped access to a restricted area." },
+      script: { path: "/comment?text=<script>", blocked: false, code: "400 Sanitized", text: "🧹 Sanitized. The firewall removed the <script> tag before it reached the server." }
+    };
+
+    function buildFirewallLab() {
+      return '' +
+        '<p class="muted" style="margin:0 0 12px;">Send a request and watch it travel from your browser, through the firewall, to the server.</p>' +
+        '<div class="preset-row">' +
+          '<button class="btn btn-small" onclick="sendFirewall(\'home\')">Visit Home Page</button>' +
+          '<button class="btn btn-small btn-danger" onclick="sendFirewall(\'admin\')">Try Secret /admin Page</button>' +
+          '<button class="btn btn-small btn-danger" onclick="sendFirewall(\'script\')">Send &lt;script&gt; Tag</button>' +
+          '<button class="btn btn-small" onclick="resetFirewall()">Reset</button>' +
+        '</div>' +
+        '<div class="flow">' +
+          '<div class="flow-node" id="node-browser">🌐 Browser</div>' +
+          '<span class="flow-arrow">→</span>' +
+          '<div class="flow-node" id="node-firewall">🧱 Firewall</div>' +
+          '<span class="flow-arrow">→</span>' +
+          '<div class="flow-node" id="node-server">🖥 Server</div>' +
+        '</div>' +
+        '<div class="flag-note" id="fwNote">Choose a request above to start.</div>';
+    }
+
+    var fwTimers = [];
+    function clearFwTimers() {
+      for (var i = 0; i < fwTimers.length; i++) clearTimeout(fwTimers[i]);
+      fwTimers = [];
+    }
+
+    function resetFirewall() {
+      clearFwTimers();
+      var ids = ["node-browser", "node-firewall", "node-server"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) el.className = "flow-node";
+      }
+      var note = document.getElementById("fwNote");
+      if (note) note.textContent = "Choose a request above to start.";
+    }
+
+    function sendFirewall(key) {
+      var req = FIREWALL_REQUESTS[key];
+      if (!req) return;
+      resetFirewall();
+
+      var browser = document.getElementById("node-browser");
+      var firewall = document.getElementById("node-firewall");
+      var server = document.getElementById("node-server");
+      var note = document.getElementById("fwNote");
+
+      note.textContent = "Sending request to " + req.path + " ...";
+      browser.classList.add("pulse");
+
+      fwTimers.push(setTimeout(function () {
+        browser.classList.remove("pulse");
+        firewall.classList.add(req.blocked ? "blocked" : "pulse");
+      }, 500));
+
+      fwTimers.push(setTimeout(function () {
+        firewall.classList.remove("pulse");
+        if (req.blocked) {
+          note.innerHTML = "<strong>" + escapeHtml(req.code) + "</strong> — " + escapeHtml(req.text);
+        } else {
+          server.classList.add("pulse");
+          note.innerHTML = "<strong>" + escapeHtml(req.code) + "</strong> — " + escapeHtml(req.text);
+          fwTimers.push(setTimeout(function () { server.classList.remove("pulse"); }, 700));
+        }
+      }, 1100));
+    }
+
+    // ================= LAB 4: PASSWORDS & HASHING =================
+    function buildPasswordLab() {
+      return '' +
+        '<p class="muted" style="margin:0 0 12px;">Type any password. Watch the strength meter and the live hash change.</p>' +
+        '<input id="pwInput" class="input pw-input" type="text" placeholder="Type a password..." oninput="updatePassword()" />' +
+        '<div class="meter-track"><div class="meter-fill" id="pwMeter"></div></div>' +
+        '<p class="stat">Strength: <b id="pwRating">—</b></p>' +
+        '<p class="stat">Estimated crack time: <b id="pwTime">—</b></p>' +
+        '<p class="stat muted" style="margin-top:12px;">Hash (SHA-256, computed in your browser):</p>' +
+        '<div class="hash-out" id="pwHash">Type a password to see its hash.</div>';
+    }
+
+    var hashCounter = 0;
+
+    function estimatePool(pw) {
+      var pool = 0;
+      if (/[a-z]/.test(pw)) pool += 26;
+      if (/[A-Z]/.test(pw)) pool += 26;
+      if (/[0-9]/.test(pw)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
+      return pool || 1;
+    }
+
+    function formatCrackTime(seconds) {
+      if (seconds < 1) return "instantly";
+      if (seconds < 60) return Math.round(seconds) + " seconds";
+      if (seconds < 3600) return Math.round(seconds / 60) + " minutes";
+      if (seconds < 86400) return Math.round(seconds / 3600) + " hours";
+      if (seconds < 86400 * 365) return Math.round(seconds / 86400) + " days";
+      var years = seconds / (86400 * 365);
+      if (years < 1000) return Math.round(years) + " years";
+      if (years < 1e9) return Math.round(years / 1000) + " thousand years";
+      return "billions of years";
+    }
+
+    function updatePassword() {
+      var input = document.getElementById("pwInput");
+      if (!input) return;
+      var pw = input.value;
+      var meter = document.getElementById("pwMeter");
+      var rating = document.getElementById("pwRating");
+      var time = document.getElementById("pwTime");
+      var hashEl = document.getElementById("pwHash");
+
+      if (!pw) {
+        meter.style.width = "0%";
+        rating.textContent = "—";
+        time.textContent = "—";
+        hashEl.textContent = "Type a password to see its hash.";
+        return;
+      }
+
+      var bits = pw.length * Math.log2(estimatePool(pw));
+      var guessesPerSecond = 1e10;
+      var seconds = Math.pow(2, bits) / guessesPerSecond;
+      var pct = Math.min(100, (bits / 90) * 100);
+
+      var label, color;
+      if (bits < 40) { label = "Weak"; color = "#fb7185"; }
+      else if (bits < 70) { label = "Medium"; color = "#f59e0b"; }
+      else { label = "Strong"; color = "#10b981"; }
+
+      meter.style.width = pct + "%";
+      meter.style.background = color;
+      rating.textContent = label;
+      rating.style.color = color;
+      time.textContent = formatCrackTime(seconds);
+
+      var token = ++hashCounter;
+      if (!window.crypto || !window.crypto.subtle) {
+        hashEl.textContent = "Hashing needs a secure context (HTTPS or localhost).";
+        return;
+      }
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function (buffer) {
+        var hex = Array.prototype.map.call(new Uint8Array(buffer), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+        if (token === hashCounter) hashEl.textContent = hex;
+      }).catch(function () {
+        hashEl.textContent = "Could not compute the hash in this browser.";
+      });
+    }
+
+    // ================= NAME =================
+    function saveNameFromForm(event) {
+      event.preventDefault();
+      var input = document.getElementById("nameInput");
+      var value = input.value.replace(/[<>]/g, "").trim().slice(0, 30);
+      if (!value) {
+        showToast("Please type a nickname first.");
+        input.focus();
+        return false;
+      }
+      state.name = value;
+      saveState();
+      renderHeader();
+      input.value = "";
+      showToast("Welcome, " + value + "!");
+      return false;
+    }
+
+    // ================= INIT =================
+    renderHeader();
+    renderHome();
+  </script>
+</body>
+</html>
